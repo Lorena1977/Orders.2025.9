@@ -1,0 +1,91 @@
+﻿
+@page "/products"
+
+@if (loading)
+{
+    <Loading />
+}
+else
+{
+    <MudTable Items="@Products"
+              ServerData="LoadServerData"
+              @ref="table"
+              Dense="true"
+              Hover="true"
+              Striped="true"
+              FixedHeader="true"
+              RowsPerPage="10">
+
+        <ToolBarContent>
+            <MudToolBar Dense="true" Class="w-100">
+                <!-- Línea 1: Título + botón(Nuevo Producto) + filtro -->
+                <MudText Typo="Typo.h6" Class="me-4">Productos</MudText>
+                <MudSpacer />
+
+                <MudButton Variant="Variant.Outlined"
+                           EndIcon="@Icons.Material.Filled.Add"
+                           Color="Color.Info"
+                           Class="me-3"
+                           OnClick="@(() => NavigationManager.NavigateTo($"/products/create/"))">
+                    Nuevo Producto
+                </MudButton>
+              
+                <FilterComponent ApplyFilter="ApplyFilterAsync" />
+            </MudToolBar>            
+        </ToolBarContent>
+
+        <!-- Cabecera del listado del contenido de Productos -->
+        <HeaderContent>
+            <MudTh Style="font-weight:bold">Nombre</MudTh>
+            <MudTh Style="font-weight:bold">Descripción</MudTh>
+            <MudTh Style="font-weight:bold">Precio</MudTh>
+            <MudTh Style="font-weight:bold">Inventario</MudTh>
+            <MudTh Style="font-weight:bold">Categorías</MudTh>
+            <MudTh Style="font-weight:bold">Imágenes</MudTh>
+            <MudTh Style="font-weight:bold">Imagen Principal</MudTh>
+            <MudTh Style="font-weight:bold">Acciones</MudTh>
+        </HeaderContent>
+
+        <!-- Listado de productos -->
+        <RowTemplate>
+            <MudTd DataLabel="Nombre">@context.Name</MudTd>
+            <MudTd DataLabel="Descripción">@context.Description</MudTd>
+            <MudTd DataLabel="Precio">@($"{context.Price:C2}")</MudTd>
+            <MudTd DataLabel="Inventario">@($"{context.Stock:N2}")</MudTd>
+            <MudTd DataLabel="Categorías">@context.ProductCategoriesNumber</MudTd>
+            <MudTd DataLabel="Imágenes">@context.ProductImagesNumber</MudTd>
+            <MudTd DataLabel="Imagen Principal">
+                <img src="@context.MainImage" style="width:100px;" />
+            </MudTd>
+            <MudTd>
+                <MudTooltip Text="Editar">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Warning"
+                               OnClick="@(() => NavigationManager.NavigateTo($"/products/edit/{context.Id}"))">
+                        <MudIcon Icon="@Icons.Material.Filled.Edit" />
+                    </MudButton>
+                </MudTooltip>
+                <MudTooltip Text="Borrar">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Error"
+                               OnClick="@(() => Delete(context.Id))">
+                        <MudIcon Icon="@Icons.Material.Filled.Delete" />
+                    </MudButton>
+                </MudTooltip>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText>No hay productos disponibles</MudText>
+        </NoRecordsContent>
+
+        <!-- Muestra los botones para avanzar por las distintas páginas de productos. -->
+        <PagerContent>
+            <MudTablePager RowsPerPageString="Registros por página"
+                           PageSizeOptions="new int[] { 10, 20, 50 }"
+                           AllItemsText="Todos" />
+        </PagerContent>
+
+    </MudTable>
+
+}
